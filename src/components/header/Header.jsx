@@ -7,7 +7,7 @@ import { toast } from "react-toastify";
 function Header({
   selectGroup,
   setSelectGroup,
-  contactsList,
+  allContacts,
   setContactsList,
   search,
   setSearch,
@@ -43,7 +43,7 @@ function Header({
     if (Object.keys(newErrors).length) return;
 
     const updatedContacts = [
-      ...contactsList,
+      ...allContacts,
       { id: crypto.randomUUID(), ...contact },
     ];
 
@@ -81,7 +81,7 @@ function Header({
   };
 
   const removeAllSelectedHandler = () => {
-    const updatedContacts = contactsList.filter(
+    const updatedContacts = allContacts.filter(
       (contact) => !selectGroup.includes(contact.id),
     );
 
@@ -151,7 +151,7 @@ function Header({
         onConfirm={removeAllSelectedHandler}
         title="حذف گروهی مخاطبان"
       >
-        <h3>آیا از حذف {selectGroup.length} اطمینان دارید؟</h3>
+        <h3>آیا از حذف {selectGroup.length} مخاطب اطمینان دارید؟</h3>
       </Modal>
     </header>
   );

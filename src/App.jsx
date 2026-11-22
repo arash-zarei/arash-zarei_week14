@@ -26,7 +26,7 @@ function App() {
         selectGroup={selectGroup}
         setSelectGroup={setSelectGroup}
         setContactsList={setContactsList}
-        contactsList={contactsList}
+        allContacts={contactsList}
         search={search}
         setSearch={setSearch}
       />

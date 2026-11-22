@@ -37,7 +37,11 @@ function ContactItem({
       <p>{email}</p>
       <div className={styles["action-btns"]}>
         {selectGroup ? (
-          <input type="checkbox" onChange={selectHandler} />
+          <input
+            type="checkbox"
+            checked={selectGroup.includes(contact.id)}
+            onChange={selectHandler}
+          />
         ) : (
           <div className={styles["edit-remove-btns"]}>
             {actions ? (
