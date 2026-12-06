@@ -1,16 +1,16 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import styles from "./ContactItem.module.css";
+import { ContactContext } from "../../context/ContactContext";
 
 function ContactItem({
-  selectGroup,
-  setSelectGroup,
   contact,
+  setContact,
   setOpenRemoveModal,
   setOpenEditModal,
-  setContact,
 }) {
   const { name, email } = contact;
   const [actions, setActions] = useState(false);
+  const { selectGroup, setSelectGroup } = useContext(ContactContext);
 
   const openEditModalHandler = () => {
     setActions(false);

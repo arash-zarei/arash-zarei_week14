@@ -1,17 +1,12 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import ContactItem from "../contactItem/ContactItem";
 import Modal from "../modal/Modal";
 import styles from "./ContactList.module.css";
 import ContactForm from "../contactForm/ContactForm";
 import { toast } from "react-toastify";
+import { ContactContext } from "../../context/ContactContext";
 
-function ContactList({
-  selectGroup,
-  setSelectGroup,
-  contactsList,
-  setContactsList,
-  allContacts,
-}) {
+function ContactList() {
   const [openRemoveModal, setOpenRemoveModal] = useState(false);
   const [openEditModal, setOpenEditModal] = useState(false);
   const [contact, setContact] = useState({
@@ -22,15 +17,20 @@ function ContactList({
     job: "",
   });
   const [errors, setErrors] = useState({});
+  const { filteredContacts, contactsList, dispatch } =
+    useContext(ContactContext);
 
   const removeContactHandler = () => {
-    const updateContactList = openRemoveModal
-      ? allContacts.filter((contact) => contact.id !== openRemoveModal)
-      : allContacts;
+    dispatch({
+      type: "REMOVE_CONTACT",
+      payload: openRemoveModal,
+    });
 
-    setContactsList(updateContactList);
+    const updateContactsList = openRemoveModal
+      ? contactsList.filter((contact) => contact.id !== openRemoveModal)
+      : contactsList;
 
-    localStorage.setItem("contacts", JSON.stringify(updateContactList));
+    localStorage.setItem("contacts", JSON.stringify(updateContactsList));
     setOpenRemoveModal(false);
     toast("مخاطب حذف شد.");
   };
@@ -53,7 +53,18 @@ function ContactList({
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length) return;
-    const updatedContacts = allContacts.map((item) =>
+
+    dispatch({
+      type: "EDIT_CONTACT",
+      payload: {
+        ...contact,
+        name: contact.name.trim(),
+        email: contact.email.trim(),
+        phone: contact.phone.trim(),
+      },
+    });
+
+    const updatedContacts = contactsList.map((item) =>
       item.id === contact.id
         ? {
             ...contact,
@@ -63,8 +74,6 @@ function ContactList({
           }
         : item,
     );
-
-    setContactsList(updatedContacts);
 
     localStorage.setItem("contacts", JSON.stringify(updatedContacts));
 
@@ -84,12 +93,10 @@ function ContactList({
 
   return (
     <div className={styles["contact-list"]}>
-      {contactsList.length ? (
-        contactsList.map((contact) => (
+      {filteredContacts.length ? (
+        filteredContacts.map((contact) => (
           <ContactItem
             key={contact.id}
-            selectGroup={selectGroup}
-            setSelectGroup={setSelectGroup}
             contact={contact}
             setOpenRemoveModal={setOpenRemoveModal}
             setOpenEditModal={setOpenEditModal}

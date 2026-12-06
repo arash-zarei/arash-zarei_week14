@@ -1,17 +1,11 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import styles from "./Header.module.css";
 import Modal from "../modal/Modal";
 import ContactForm from "../contactForm/ContactForm";
 import { toast } from "react-toastify";
+import { ContactContext } from "../../context/ContactContext";
 
-function Header({
-  selectGroup,
-  setSelectGroup,
-  allContacts,
-  setContactsList,
-  search,
-  setSearch,
-}) {
+function Header() {
   const [openAddForm, setOpenAddForm] = useState(false);
   const [openRemoveModal, setOpenRemoveModal] = useState(false);
   const [contact, setContact] = useState({
@@ -20,8 +14,15 @@ function Header({
     phone: "",
     job: "",
   });
-
   const [errors, setErrors] = useState({});
+  const {
+    selectGroup,
+    setSelectGroup,
+    contactsList,
+    dispatch,
+    search,
+    setSearch,
+  } = useContext(ContactContext);
 
   const addContactHandler = () => {
     const newErrors = {};
@@ -41,13 +42,10 @@ function Header({
     setErrors(newErrors);
 
     if (Object.keys(newErrors).length) return;
-
-    const updatedContacts = [
-      ...allContacts,
-      { id: crypto.randomUUID(), ...contact },
-    ];
-
-    setContactsList(updatedContacts);
+    dispatch({
+      type: "ADD_CONTACT",
+      payload: { id: crypto.randomUUID(), ...contact },
+    });
 
     setOpenAddForm(false);
 
@@ -57,6 +55,11 @@ function Header({
       phone: "",
       job: "",
     });
+
+    const updatedContacts = [
+      ...contactsList,
+      { id: crypto.randomUUID(), ...contact },
+    ];
 
     localStorage.setItem("contacts", JSON.stringify(updatedContacts));
     toast("مخاطب جدید اضافه شد.");
@@ -81,11 +84,13 @@ function Header({
   };
 
   const removeAllSelectedHandler = () => {
-    const updatedContacts = allContacts.filter(
+    dispatch({
+      type: "REMOVE_ALL_CONTACT",
+      payload: selectGroup,
+    });
+    const updatedContacts = contactsList.filter(
       (contact) => !selectGroup.includes(contact.id),
     );
-
-    setContactsList(updatedContacts);
     localStorage.setItem("contacts", JSON.stringify(updatedContacts));
     closeRemoveModal();
     toast("مخاطبین حذف شدند.");
